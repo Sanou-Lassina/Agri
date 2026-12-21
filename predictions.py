@@ -3,6 +3,8 @@ import streamlit as st
 import pandas as pd
 import joblib
 import plotly.express as px
+import textwrap
+
 from pathlib import Path
 from datetime import datetime
 
@@ -43,6 +45,10 @@ def load_model():
 # ============================================================
 
 def show():
+
+    # ========================================================
+    # STYLES CSS
+    # ========================================================
 
     st.markdown("""
     <style>
@@ -303,41 +309,55 @@ def show():
 
             col1, col2 = st.columns(2)
 
+            # ================================================
+            # CARTE DE PRODUCTION
+            # ================================================
+
             with col1:
 
-                st.markdown(f"""
-                <div class="metric-card">
+                st.markdown(
+                    textwrap.dedent(f"""
+                    <div class="metric-card">
 
-                    <div class="metric-label">
-                        Production prédite de la région
+                        <div class="metric-label">
+                            Production prédite de la région
+                        </div>
+
+                        <div class="metric-value">
+                            {production_totale_region:,.2f}
+                        </div>
+
+                        <div>tonnes</div>
+
                     </div>
+                    """),
+                    unsafe_allow_html=True
+                )
 
-                    <div class="metric-value">
-                        {production_totale_region:,.2f}
-                    </div>
-
-                    <div>tonnes</div>
-
-                </div>
-                """, unsafe_allow_html=True)
+            # ================================================
+            # CARTE DE RENDEMENT
+            # ================================================
 
             with col2:
 
-                st.markdown(f"""
-                <div class="metric-card">
+                st.markdown(
+                    textwrap.dedent(f"""
+                    <div class="metric-card">
 
-                    <div class="metric-label">
-                        Rendement estimé par hectare
+                        <div class="metric-label">
+                            Rendement estimé par hectare
+                        </div>
+
+                        <div class="metric-value">
+                            {rendement_par_ha:,.2f}
+                        </div>
+
+                        <div>tonnes/ha</div>
+
                     </div>
-
-                    <div class="metric-value">
-                        {rendement_par_ha:,.2f}
-                    </div>
-
-                    <div>tonnes/ha</div>
-
-                </div>
-                """, unsafe_allow_html=True)
+                    """),
+                    unsafe_allow_html=True
+                )
 
             # ================================================
             # GRAPHIQUE DES RÉSULTATS
@@ -396,9 +416,11 @@ def show():
                 "Humidité (%)": [humidite],
                 "Vent (km/h)": [vent],
                 "Ensoleillement (h/jour)": [ensoleillement],
+
                 "Production prédite (tonnes)": [
                     production_totale_region
                 ],
+
                 "Rendement (tonnes/ha)": [
                     rendement_par_ha
                 ]
