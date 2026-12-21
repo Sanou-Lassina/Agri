@@ -350,10 +350,8 @@ def render_header():
     col1, col2 = st.columns([3, 1])
 
     with col1:
-
-        st.markdown("""
+        st.html("""
         <div class="header-container">
-
             <div class="header-content">
 
                 <h1 class="main-title">
@@ -372,10 +370,10 @@ def render_header():
                 </div>
 
             </div>
-
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
+        
     with col2:
 
         if LOGO_PATH.is_file():
@@ -402,22 +400,20 @@ def render_header():
 
 def render_sidebar():
 
-    st.sidebar.markdown("""
+    st.sidebar.html("""
     <div style="
-        text-align:center;
-        padding:1rem;
-        margin-bottom:1.5rem;
+        text-align: center;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
     ">
-
         <h2 style="
-            color:blue;
-            margin-bottom:1.5rem;
+            color: blue;
+            margin-bottom: 1.5rem;
         ">
             🌱 Navigation
         </h2>
-
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     page_options = [
         "🏠 Accueil",
