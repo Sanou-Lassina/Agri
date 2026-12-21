@@ -3,10 +3,8 @@ import streamlit as st
 import pandas as pd
 import joblib
 import plotly.express as px
-import textwrap
 
 from pathlib import Path
-from datetime import datetime
 
 
 # ============================================================
@@ -47,7 +45,7 @@ def load_model():
 def show():
 
     # ========================================================
-    # STYLES CSS
+    # PERSONNALISATION CSS
     # ========================================================
 
     st.markdown("""
@@ -59,49 +57,6 @@ def show():
         margin: 1.5rem 0 1rem 0;
         border-bottom: 2px solid #2E86AB;
         padding-bottom: 0.5rem;
-    }
-
-    .prediction-card {
-        background: linear-gradient(
-            135deg, #667eea 0%, #764ba2 100%
-        );
-        color: white;
-        padding: 2rem;
-        border-radius: 15px;
-        text-align: center;
-        margin: 1rem 0;
-    }
-
-    .metric-card {
-        background: white;
-        padding: 1.5rem;
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        text-align: center;
-        margin: 0.5rem;
-    }
-
-    .metric-value {
-        font-size: 2rem;
-        font-weight: bold;
-        color: #2E86AB;
-        margin: 0.5rem 0;
-    }
-
-    .metric-label {
-        font-size: 1rem;
-        color: #666;
-        margin-bottom: 0.5rem;
-    }
-
-    .comparison-positive {
-        color: #28a745;
-        font-weight: bold;
-    }
-
-    .comparison-negative {
-        color: #dc3545;
-        font-weight: bold;
     }
 
     </style>
@@ -133,7 +88,11 @@ def show():
         model = load_model()
 
     except Exception as e:
-        st.error("❌ Impossible de charger le modèle de prédiction.")
+
+        st.error(
+            "❌ Impossible de charger le modèle de prédiction."
+        )
+
         st.exception(e)
 
         st.warning(
@@ -141,6 +100,7 @@ def show():
             "'model_rendement.pkl' et la compatibilité "
             "des versions de Python, Scikit-learn et NumPy."
         )
+
         return
 
     # ========================================================
@@ -246,12 +206,16 @@ def show():
         # Vérification de la superficie
 
         if superficie <= 0:
+
             st.warning(
                 "⚠️ La superficie cultivée doit être supérieure à zéro."
             )
+
             return
 
-        # Construction des données d'entrée
+        # ====================================================
+        # CONSTRUCTION DES DONNÉES D'ENTRÉE
+        # ====================================================
 
         input_data = pd.DataFrame({
 
@@ -277,6 +241,7 @@ def show():
             prediction = model.predict(input_data)
 
             if len(prediction) == 0:
+
                 raise ValueError(
                     "Le modèle n'a retourné aucune prédiction."
                 )
@@ -284,6 +249,7 @@ def show():
             production_totale_region = float(prediction[0])
 
             if not pd.notna(production_totale_region):
+
                 raise ValueError(
                     "La prédiction obtenue n'est pas une valeur valide."
                 )
@@ -307,56 +273,30 @@ def show():
                 unsafe_allow_html=True
             )
 
+            # Deux colonnes pour les indicateurs
+
             col1, col2 = st.columns(2)
 
             # ================================================
-            # CARTE DE PRODUCTION
+            # INDICATEUR 1 : PRODUCTION
             # ================================================
 
             with col1:
 
-                st.markdown(
-                    textwrap.dedent(f"""
-                    <div class="metric-card">
-
-                        <div class="metric-label">
-                            Production prédite de la région
-                        </div>
-
-                        <div class="metric-value">
-                            {production_totale_region:,.2f}
-                        </div>
-
-                        <div>tonnes</div>
-
-                    </div>
-                    """),
-                    unsafe_allow_html=True
+                st.metric(
+                    label="🌾 Production prédite de la région",
+                    value=f"{production_totale_region:,.2f} tonnes"
                 )
 
             # ================================================
-            # CARTE DE RENDEMENT
+            # INDICATEUR 2 : RENDEMENT
             # ================================================
 
             with col2:
 
-                st.markdown(
-                    textwrap.dedent(f"""
-                    <div class="metric-card">
-
-                        <div class="metric-label">
-                            Rendement estimé par hectare
-                        </div>
-
-                        <div class="metric-value">
-                            {rendement_par_ha:,.2f}
-                        </div>
-
-                        <div>tonnes/ha</div>
-
-                    </div>
-                    """),
-                    unsafe_allow_html=True
+                st.metric(
+                    label="📊 Rendement estimé par hectare",
+                    value=f"{rendement_par_ha:,.2f} tonnes/ha"
                 )
 
             # ================================================
@@ -429,12 +369,19 @@ def show():
 
             st.download_button(
                 label="📥 Télécharger les résultats (CSV)",
+
                 data=rapport.to_csv(
                     index=False
                 ).encode("utf-8-sig"),
+
                 file_name="prediction_rendement_agricole.csv",
+
                 mime="text/csv"
             )
+
+            # ================================================
+            # MESSAGE DE SUCCÈS
+            # ================================================
 
             st.success(
                 "✅ Prédiction réalisée avec succès !"
